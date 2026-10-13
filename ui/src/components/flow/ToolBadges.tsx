@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useWorkflow } from "@/app/workflow/[workflowId]/contexts/WorkflowContext";
 import { Badge } from "@/components/ui/badge";
 
@@ -9,6 +11,7 @@ interface ToolBadgesProps {
 }
 
 export function ToolBadges({ toolUuids, mcpToolFilters }: ToolBadgesProps) {
+    const t = useTranslations("Workflow");
     const { tools } = useWorkflow();
     const toolsByUuid = new Map(tools?.map(tool => [tool.tool_uuid, tool]));
 
@@ -17,7 +20,7 @@ export function ToolBadges({ toolUuids, mcpToolFilters }: ToolBadgesProps) {
         return (
             <div className="flex flex-wrap gap-1">
                 <Badge variant="outline" className="text-xs">
-                    Loading...
+                    {t("loading")}
                 </Badge>
             </div>
         );

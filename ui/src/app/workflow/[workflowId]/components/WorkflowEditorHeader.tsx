@@ -2,6 +2,7 @@
 
 import { ReactFlowInstance } from "@xyflow/react";
 import { AlertCircle, ArrowLeft, Bot, Clipboard, Copy, Download, Eye, History, LoaderCircle, Menu, MoreVertical, Pencil, Phone } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -74,6 +75,7 @@ export const WorkflowEditorHeader = ({
     workflowUuid,
     renameWorkflow,
 }: WorkflowEditorHeaderProps) => {
+    const t = useTranslations("Workflow");
     const router = useRouter();
     // Leaving the editor with unsaved settings asks first.
     const { confirmNavigate } = useUnsavedChangesContext();
@@ -113,9 +115,9 @@ export const WorkflowEditorHeader = ({
             path: { workflow_id: workflowId },
         });
         toast.promise(promise, {
-            loading: "Duplicating workflow...",
-            success: "Workflow duplicated successfully",
-            error: "Failed to duplicate workflow",
+            loading: t("duplicatingWorkflow"),
+            success: t("workflowDuplicatedSuccessfully"),
+            error: t("failedToDuplicateWorkflow"),
         });
         try {
             const { data } = await promise;
@@ -129,14 +131,14 @@ export const WorkflowEditorHeader = ({
 
     const handleCopyAgentUuid = async () => {
         if (!workflowUuid) {
-            toast.error("Agent UUID not available");
+            toast.error(t("agentUuidNotAvailable"));
             return;
         }
         try {
             await copyTextToClipboard(workflowUuid);
-            toast.success("Agent UUID copied");
+            toast.success(t("agentUuidCopied"));
         } catch {
-            toast.error("Failed to copy Agent UUID");
+            toast.error(t("failedToCopyAgentUuid"));
         }
     };
 
@@ -177,7 +179,7 @@ export const WorkflowEditorHeader = ({
         if (rename.kind !== "editing") return;
         const trimmed = rename.draft.trim();
         if (trimmed.length === 0) {
-            setRename({ ...rename, error: "Name cannot be empty" });
+            setRename({ ...rename, error: t("nameCannotBeEmpty") });
             return;
         }
         if (trimmed === workflowName) {
@@ -193,7 +195,7 @@ export const WorkflowEditorHeader = ({
         } catch {
             // Roll back: keep user's typed value, reopen the input, focus it,
             // surface a sonner toast (matches existing duplicate/publish failure pattern).
-            toast.error("Failed to rename workflow");
+            toast.error(t("failedToRenameWorkflow"));
             setRename({ kind: "editing", draft: trimmed, error: null });
             setTimeout(() => nameInputRef.current?.focus(), 0);
         }
@@ -227,7 +229,7 @@ export const WorkflowEditorHeader = ({
                 <button
                     onClick={toggleSidebar}
                     className="flex items-center justify-center w-8 h-8 rounded-lg hover:bg-[#2a2a2a] transition-colors md:hidden"
-                    aria-label="Open menu"
+                    aria-label={t("openMenu")}
                 >
                     <Menu className="w-5 h-5 text-gray-400" />
                 </button>
@@ -256,7 +258,7 @@ export const WorkflowEditorHeader = ({
                                 disabled={rename.kind === "saving"}
                                 autoFocus
                                 onFocus={(e) => e.currentTarget.select()}
-                                aria-label="Workflow name"
+                                aria-label={t("workflowNameLabel")}
                                 aria-invalid={rename.kind === "editing" && rename.error !== null}
                                 className="h-8 max-w-xs bg-[#2a2a2a] border-[#3a3a3a] text-white text-base font-medium"
                             />
@@ -277,7 +279,7 @@ export const WorkflowEditorHeader = ({
                                     ref={renameButtonRef}
                                     type="button"
                                     onClick={enterEditMode}
-                                    aria-label="Rename workflow"
+                                    aria-label={t("renameWorkflowAria")}
                                     className="flex items-center justify-center w-8 h-8 rounded-lg hover:bg-[#2a2a2a] transition-colors"
                                 >
                                     <Pencil className="w-4 h-4 text-gray-400" />
@@ -295,7 +297,7 @@ export const WorkflowEditorHeader = ({
                     <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-blue-500/30 bg-blue-500/10">
                         <Eye className="w-4 h-4 text-blue-400" />
                         <span className="text-sm text-blue-400">
-                            Viewing {activeVersionLabel} - Read only
+                            {t("viewingReadOnly", { label: activeVersionLabel })}
                         </span>
                     </div>
                 )}
@@ -306,7 +308,7 @@ export const WorkflowEditorHeader = ({
                         onClick={onBackToDraft}
                         className="bg-teal-600 hover:bg-teal-700 text-white px-4"
                     >
-                        Back to Draft
+                        {t("backToDraft")}
                     </Button>
                 )}
 
@@ -325,7 +327,7 @@ export const WorkflowEditorHeader = ({
                 {isDirty && !isViewingHistoricalVersion && (
                     <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-yellow-500/30 bg-yellow-500/10">
                         <div className="w-2 h-2 rounded-full bg-yellow-500" />
-                        <span className="text-sm text-yellow-500">Unsaved changes</span>
+                        <span className="text-sm text-yellow-500">{t("unsavedChanges")}</span>
                     </div>
                 )}
 
@@ -337,7 +339,7 @@ export const WorkflowEditorHeader = ({
                                 <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                                 <AlertCircle className="w-4 h-4 text-red-500" />
                                 <span className="text-sm text-red-500">
-                                    {workflowValidationErrors.length} {workflowValidationErrors.length === 1 ? "error" : "errors"}
+                                    {t("errorCount", { count: workflowValidationErrors.length })}
                                 </span>
                             </button>
                         </PopoverTrigger>
@@ -346,7 +348,7 @@ export const WorkflowEditorHeader = ({
                             className="w-80 bg-[#1a1a1a] border-[#3a3a3a] p-0"
                         >
                             <div className="px-4 py-3 border-b border-[#3a3a3a]">
-                                <h3 className="text-sm font-medium text-white">Validation Errors</h3>
+                                <h3 className="text-sm font-medium text-white">{t("validationErrors")}</h3>
                             </div>
                             <div className="max-h-64 overflow-y-auto">
                                 {workflowValidationErrors.map((error, index) => (
@@ -359,7 +361,7 @@ export const WorkflowEditorHeader = ({
                                             <div className="flex-1 min-w-0">
                                                 {(error.kind === "node" || error.kind === "edge") && error.id && (
                                                     <p className="text-xs text-gray-400 mb-1">
-                                                        {error.kind === "node" ? "Node" : "Edge"}: {error.id}
+                                                        {error.kind === "node" ? t("nodeBadge") : t("edge")}: {error.id}
                                                         {error.field && <span className="text-gray-500"> • {error.field}</span>}
                                                     </p>
                                                 )}
@@ -393,7 +395,7 @@ export const WorkflowEditorHeader = ({
                         onClick={onPhoneCallClick}
                     >
                         <Phone className="w-4 h-4" />
-                        Phone Call
+                        {t("phoneCall")}
                     </Button>
                 )}
 
@@ -403,7 +405,7 @@ export const WorkflowEditorHeader = ({
                     onClick={onTestAgentClick}
                 >
                     <Bot className="w-4 h-4" />
-                    Test Agent
+                    {t("testAgent")}
                 </Button>
 
                 {/* Save button (only shown when editing the draft) */}
@@ -416,10 +418,10 @@ export const WorkflowEditorHeader = ({
                         {savingWorkflow ? (
                             <>
                                 <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
-                                Saving...
+                                {t("savingDots")}
                             </>
                         ) : (
-                            "Save"
+                            t("save")
                         )}
                     </Button>
                 )}
@@ -441,7 +443,7 @@ export const WorkflowEditorHeader = ({
                             className="text-white hover:bg-[#2a2a2a] cursor-pointer"
                         >
                             <History className="w-4 h-4 mr-2" />
-                            View Runs
+                            {t("viewRuns")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                             onClick={handleDuplicate}
@@ -453,14 +455,14 @@ export const WorkflowEditorHeader = ({
                             ) : (
                                 <Copy className="w-4 h-4 mr-2" />
                             )}
-                            {duplicating ? "Duplicating..." : "Duplicate Workflow"}
+                            {duplicating ? t("duplicatingEllipsis") : t("duplicateWorkflow")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                             onClick={handleDownloadWorkflow}
                             className="text-white hover:bg-[#2a2a2a] cursor-pointer"
                         >
                             <Download className="w-4 h-4 mr-2" />
-                            Download Workflow
+                            {t("downloadWorkflow")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                             onClick={handleCopyAgentUuid}
@@ -468,7 +470,7 @@ export const WorkflowEditorHeader = ({
                             className="text-white hover:bg-[#2a2a2a] cursor-pointer"
                         >
                             <Clipboard className="w-4 h-4 mr-2" />
-                            Copy Agent UUID
+                            {t("copyAgentUuid")}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

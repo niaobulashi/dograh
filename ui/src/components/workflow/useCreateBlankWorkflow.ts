@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -8,16 +9,16 @@ import { useAuth } from '@/lib/auth';
 import logger from '@/lib/logger';
 import { getRandomId } from '@/lib/utils';
 
-const BLANK_WORKFLOW_DEFINITION = {
+const buildBlankWorkflowDefinition = (copy: { greeting: string; prompt: string; name: string }) => ({
     nodes: [
         {
             id: "1",
             type: "startCall",
             position: { x: 175, y: 60 },
             data: {
-                greeting: "Hey There! How can I help you today?",
-                prompt: "# Goal\nYou are a helpful agent who is handing a conversation over voice with a human. This is a voice conversation, so transcripts can be error prone.\n\n## Rules\n- Language: UK English but does not have to be correct english\n- Keep responses short and 2-3 sentences max\n- If you have to repeat something that you said in your previous two turns, then rephrase a bit while keeping the same meaning. Never repeat the exact same words as in your previous 2 responses.\n\n## Speech Handling\n- There could be multiple transcription errors. \n- Accept variations: yes/yeah/yep/aye, no/nah/nope\n- If user says \"sorry?\" or \"pardon me\" or \"can you repeat\"  or \"what?\", they might not have heard you- so just repeat what you just said.\n\n### Flow\nStart by saying \"Hi\". Be polite and courteous. ",
-                name: "start call",
+                greeting: copy.greeting,
+                prompt: copy.prompt,
+                name: copy.name,
                 allow_interrupt: true,
                 invalid: false,
                 validationMessage: null,
@@ -34,10 +35,11 @@ const BLANK_WORKFLOW_DEFINITION = {
     ],
     edges: [],
     viewport: { x: 808, y: 269, zoom: 0.75 },
-};
+});
 
 /** Creates an agent from a one-node starter canvas and opens it in the editor. */
 export function useCreateBlankWorkflow() {
+    const t = useTranslations("Workflow");
     const router = useRouter();
     const { user, loading: authLoading, getAccessToken } = useAuth();
     const [isCreating, setIsCreating] = useState(false);
@@ -54,7 +56,11 @@ export function useCreateBlankWorkflow() {
             const response = await createWorkflowApiV1WorkflowCreateDefinitionPost({
                 body: {
                     name,
-                    workflow_definition: BLANK_WORKFLOW_DEFINITION as unknown as { [key: string]: unknown },
+                    workflow_definition: buildBlankWorkflowDefinition({
+                        greeting: t("blankWorkflowGreeting"),
+                        prompt: t("blankWorkflowPrompt"),
+                        name: t("blankWorkflowStartNodeName"),
+                    }) as unknown as { [key: string]: unknown },
                 },
                 headers: {
                     'Authorization': `Bearer ${accessToken}`,
@@ -62,13 +68,13 @@ export function useCreateBlankWorkflow() {
             });
 
             if (response.error || !response.data?.id) {
-                toast.error(detailFromError(response.error, 'Failed to create workflow'));
+                toast.error(detailFromError(response.error, t("failedToCreateWorkflow")));
                 return;
             }
             router.push(`/workflow/${response.data.id}`);
         } catch (err) {
             logger.error(`Error creating blank workflow: ${err}`);
-            toast.error('Failed to create workflow');
+            toast.error(t("failedToCreateWorkflow"));
         } finally {
             setIsCreating(false);
         }
