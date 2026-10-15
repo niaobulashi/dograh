@@ -1,9 +1,16 @@
 "use client";
 
+<<<<<<< HEAD
 import { Braces, Brain, MessageSquare, Settings, Workflow } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+=======
+import { Braces, Brain, Settings, Workflow } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo } from "react";
+>>>>>>> 5724a3ed (fix(ui): 修复 next build 类型检查与 lint 阻断，确保 docker 构建通过)
 
 import type { FlowNode } from "@/components/flow/types";
 import { useWorkflowModelOverride } from "@/components/model-connections/useWorkflowModelOverride";
