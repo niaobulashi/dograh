@@ -1052,7 +1052,7 @@ def create_tts_service(
             voice=voice,
             sample_rate=audio_config.pipeline_sample_rate,
             text_filters=[xml_function_tag_filter],
-            skip_aggregator_types=["recording_router", "recording"],
+            skip_text_types=["recording_router", "recording"],
             silence_time_s=1.0,
         )
     elif user_config.tts.provider == ServiceProviders.OPENAI.value:

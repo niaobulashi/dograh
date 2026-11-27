@@ -20,10 +20,10 @@ export type LeadOrigin = "cloud_app" | "oss_app";
 // Monthly call-volume buckets. Values MUST match the backend qualifier enum
 // (user_onboarding flows): "0-5k" | "5k-100k" | "100k+" | "not-sure".
 export const VOLUME_OPTIONS = [
-  { value: "0-5k", label: "0–5k" },
-  { value: "5k-100k", label: "5k–100k" },
-  { value: "100k+", label: "100k+" },
-  { value: "not-sure", label: "Not sure" },
+  { value: "0-5k", labelKey: "options.volume0to5k" },
+  { value: "5k-100k", labelKey: "options.volume5kTo100k" },
+  { value: "100k+", labelKey: "options.volume100kPlus" },
+  { value: "not-sure", labelKey: "options.notSure" },
 ] as const;
 
 // Hire-an-Expert expected monthly call volume (shared bucket set).
@@ -44,7 +44,7 @@ export const ENTERPRISE_DEPLOYMENT_SOURCES: readonly LeadSource[] = [
 
 // Enterprise deployment need (conditional — see ENTERPRISE_DEPLOYMENT_SOURCES).
 export const ENTERPRISE_DEPLOYMENT_OPTIONS = [
-  { value: "yes", label: "Yes" },
-  { value: "no", label: "No" },
-  { value: "maybe", label: "Maybe" },
+  { value: "yes", labelKey: "options.yes" },
+  { value: "no", labelKey: "options.no" },
+  { value: "maybe", labelKey: "options.maybe" },
 ] as const;

@@ -122,7 +122,7 @@ export function EditorSetup({ view, onViewChange, onSavingChange, workflowId, wo
                         <TabsTrigger value="model" className={TAB} disabled={!ready || builderBusy} title={ready ? model.summary : t("loadingEllipsis")}>
                             <Brain className="h-4 w-4" aria-hidden />{t("model")}
                         </TabsTrigger>
-                        <TabsTrigger value="variables" className={TAB} disabled={!ready || builderBusy} title={ready ? variables.text : t("loadingEllipsis")}>
+                        <TabsTrigger value="variables" className={TAB} disabled={!ready || builderBusy} title={ready ? variablesSummary : t("loadingEllipsis")}>
                             <Braces className="h-4 w-4" aria-hidden />{t("variablesTab")}
                         </TabsTrigger>
                         <TabsTrigger value="settings" className={TAB} disabled={!ready || builderBusy}><Settings className="h-4 w-4" aria-hidden />{t("settingsTab")}</TabsTrigger>

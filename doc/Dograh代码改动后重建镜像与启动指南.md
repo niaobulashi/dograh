@@ -9,6 +9,8 @@ docker compose --profile tunnel up -d
 或者 
 docker compose --profile tunnel up -d --build ui
 
+可以在ui目录下，执行：node_modules\.bin\tsc --noEmit
+检查是否报错
 
 ```
 
