@@ -393,11 +393,8 @@ class WorkflowClient(BaseDBClient):
             except Exception as e:
                 await session.rollback()
                 raise e
-<<<<<<< HEAD
             await session.refresh(new_workflow)
         return new_workflow
-=======
->>>>>>> ee473a3e (更新操作手册)
 
     async def delete_workflow(self, workflow_id: int, organization_id: int) -> bool:
         """Hard-delete a workflow and everything bound to it.

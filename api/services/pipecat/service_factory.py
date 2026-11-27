@@ -154,6 +154,7 @@ from pipecat.services.stt_service import STTService, STTSettings
 from pipecat.services.tts_service import TextAggregationMode
 from pipecat.services.xai.tts import XAITTSService, XAIWebsocketTTSSettings
 from pipecat.transcriptions.language import Language
+from pipecat.utils.text.xml_function_tag_filter import XMLFunctionTagFilter
 from pipecat.utils.types import NOT_GIVEN, NotGiven
 
 if TYPE_CHECKING:
@@ -1009,6 +1010,9 @@ def create_tts_service(
         f"voice={getattr(user_config.tts, 'voice', None)}"
         + (f", endpoint={deepgram_base_url}" if deepgram_base_url else "")
     )
+
+    # Create function call filter to prevent TTS from speaking function call tags
+    xml_function_tag_filter = XMLFunctionTagFilter()
 
     if is_deepgram:
         voice = user_config.tts.voice
